@@ -104,8 +104,12 @@ const Reader = (() => {
       const colW = d.body.clientWidth;
       for (const im of d.querySelectorAll('img, svg')) {
         for (let n = im; n && n !== d.body && n !== d.documentElement; n = n.parentElement) {
-          if (n.getBoundingClientRect().width <= colW + 1) continue;
           const sp = (k, v) => n.style.setProperty(k, v, 'important');
+          // Pictures laid out side by side in a flex or grid row would run into the next column: let them stack instead.
+          const disp = w.getComputedStyle(n).display;
+          if (/flex/.test(disp)) sp('flex-wrap', 'wrap');
+          else if (/grid/.test(disp)) sp('display', 'block');
+          if (n.getBoundingClientRect().width <= colW + 1) continue;
           sp('max-width', '100%'); sp('box-sizing', 'border-box'); sp('margin-left', '0'); sp('margin-right', '0');
           if (n === im) { sp('width', 'auto'); sp('height', 'auto'); } else sp('width', '100%');
         }
