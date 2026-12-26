@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f5d50">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f0e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,66 +13,88 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>Books Library</h1>
-  <nav>
-    <button data-tab="library" class="active">Library <span id="count-library">0</span></button>
-    <button data-tab="wishlist">Wishlist <span id="count-wishlist">0</span></button>
-    <button data-tab="games">Games <span id="count-games">0</span></button>
-  </nav>
-  <input id="search" type="search" placeholder="Search title, author, type, theme, shelf">
+<header class="hero">
+  <div class="hero-text">
+    <p class="brand">Books Library</p>
+    <h1><span id="page-title">Library</span> <small id="page-count"></small></h1>
+  </div>
+  <button id="btn-add" type="button" class="add-btn" aria-label="Add by hand" title="Add by hand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
+</header>
+
+<div class="toolbar">
+  <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="search" type="search" placeholder="Search title, author, type, theme, shelf" autocomplete="off"></label>
   <div class="viewbar">
-    <div class="seg" role="group" aria-label="View"><button type="button" data-view="list" class="on">List</button><button type="button" data-view="shelves">Shelves</button></div>
+    <div class="seg" role="group" aria-label="View"><button type="button" data-view="list" class="on" aria-label="List" title="List"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".8"/><rect x="3.5" y="10.5" width="3" height="3" rx=".8"/><rect x="3.5" y="16.5" width="3" height="3" rx=".8"/></svg><span>List</span></button><button type="button" data-view="shelves" aria-label="Shelves" title="Shelves"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 4h3v16H5zM10 4h3v16h-3zM15.2 5.2l2.8-.8 3.2 14.8-2.8.8z"/></svg><span>Shelves</span></button></div>
     <select id="shelf-by" aria-label="Group shelves by" hidden>
       <option value="shelf">Group by shelf</option><option value="type">Group by type</option><option value="theme">Group by theme</option><option value="author">Group by author</option><option value="status">Group by status</option>
     </select>
+    <details id="filter-box"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span id="filter-sum">Filter</span></summary>
+    <div class="filter-panel">
+      <div class="filters">
+        <select id="f-room" aria-label="Shelf or room"><option value="">All shelves</option></select>
+        <select id="f-status" aria-label="Reading status">
+          <option value="">Any status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option>
+        </select>
+      </div>
+      <div class="filters" id="f-types">
+        <select id="f-genre" aria-label="Type of book"><option value="">All types</option></select>
+        <select id="f-theme" aria-label="Theme"><option value="">All themes</option></select>
+      </div>
+      <div class="filters">
+        <select id="f-sort" aria-label="Sort order" class="sort">
+          <option value="added">Newest first</option><option value="title">Title A to Z</option><option value="author">Author A to Z</option>
+        </select>
+        <label class="chk"><input id="f-lent" type="checkbox"> Lent out</label>
+      </div>
+    </div>
+    </details>
   </div>
-  <details id="filter-box"><summary id="filter-sum">Filters and sort</summary>
-  <div class="filters">
-    <select id="f-room" aria-label="Shelf or room"><option value="">All shelves</option></select>
-    <select id="f-status" aria-label="Reading status">
-      <option value="">Any status</option><option value="unread">Unread</option><option value="reading">Reading</option><option value="read">Read</option>
-    </select>
-    <label class="chk"><input id="f-lent" type="checkbox"> Lent out</label>
-  </div>
-  <div class="filters" id="f-types">
-    <select id="f-genre" aria-label="Type of book"><option value="">All types</option></select>
-    <select id="f-theme" aria-label="Theme"><option value="">All themes</option></select>
-  </div>
-  <select id="f-sort" aria-label="Sort order" class="sort">
-    <option value="added">Newest first</option><option value="title">Title A to Z</option><option value="author">Author A to Z</option>
-  </select>
-  </details>
-</header>
+</div>
 
+<p id="backup-note" class="backup" hidden></p>
 <main>
   <ul id="list"></ul>
   <div id="shelves" hidden></div>
   <p id="empty" hidden></p>
 </main>
 
-<div class="fab">
-  <button id="btn-scan">Scan</button>
-  <button id="btn-add" class="secondary">Add by hand</button>
+<div class="tabbar">
+  <nav aria-label="Lists">
+    <button type="button" data-tab="library" class="active"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4h3.5v16H4.5zM10 4h3.5v16H10zM15.6 5l3-.8 3 14.9-3 .8z"/></svg><span class="lbl">Library</span><span id="count-library" class="cnt">0</span></button>
+    <button type="button" data-tab="wishlist"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg><span class="lbl">Wishlist</span><span id="count-wishlist" class="cnt">0</span></button>
+    <button type="button" data-tab="games"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.2" class="f"/><circle cx="15" cy="15" r="1.2" class="f"/><circle cx="15" cy="9" r="1.2" class="f"/><circle cx="9" cy="15" r="1.2" class="f"/></svg><span class="lbl">Games</span><span id="count-games" class="cnt">0</span></button>
+  </nav>
+  <button type="button" id="btn-scan" class="scan-btn" aria-label="Scan a barcode"><span class="scan-disc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/></svg></span><span class="lbl">Scan</span></button>
+  <button type="button" id="btn-more" class="more-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4" class="f"/><circle cx="12" cy="12" r="1.4" class="f"/><circle cx="18.5" cy="12" r="1.4" class="f"/></svg><span class="lbl">More</span></button>
 </div>
 
-<p id="backup-note" class="backup" hidden></p>
-<footer>
-  <button id="btn-export" class="link">Export backup</button>
-  <button id="btn-csv" class="link">Export CSV</button>
-  <label class="link">Import backup<input id="file-import" type="file" accept="application/json,.json" hidden></label>
-  <details id="more"><summary>More</summary>
+<dialog id="more-dialog" class="sheet">
+  <div class="sheet-top"><h2>More</h2><button type="button" id="more-close" class="secondary small">Done</button></div>
+  <p class="group-h">Backup</p>
+  <div class="group">
+    <button id="btn-export" class="link">Export backup</button>
+    <button id="btn-csv" class="link">Export CSV</button>
+    <label class="link">Import backup<input id="file-import" type="file" accept="application/json,.json" hidden></label>
+  </div>
+  <p class="group-h">Sync and family</p>
+  <div class="group">
     <button id="btn-sync" class="link"><span id="sync-dot">&#9679;</span> <span id="sync-text">Sync is off</span></button>
     <button id="btn-me" class="link">Set my name</button>
     <button id="btn-share" class="link">Share</button>
+  </div>
+  <p class="group-h">Digital books</p>
+  <div class="group">
     <button id="btn-drive" class="link" hidden>Open Drive folder</button>
     <button id="btn-pdfs" class="link">Sync books from Drive</button>
     <button id="btn-drive-set" class="link">Set Drive folder</button>
+  </div>
+  <p class="group-h">Tidy up</p>
+  <div class="group">
     <button id="btn-fill-dig" class="link">Find covers and details for digital books</button>
     <button id="btn-fill" class="link">Find missing covers and details</button>
     <button id="btn-install" class="link" hidden>Install app</button>
-  </details>
-</footer>
+  </div>
+</dialog>
 
 <dialog id="scan-dialog">
   <h2 id="scan-title">Scan a barcode</h2>
