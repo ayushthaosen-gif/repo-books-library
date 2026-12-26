@@ -72,7 +72,8 @@ Store.onSaveError(() => { saveFailed = true; paintBackupNote(); });
 
 function paintFilterSummary() {
   const on = ['#f-room', '#f-status', '#f-genre', '#f-theme'].filter(s => $(s).value && !$(s).closest('[hidden]')).length + ($('#f-lent').checked ? 1 : 0) + ($('#f-sort').value !== 'added' ? 1 : 0);
-  $('#filter-sum').textContent = on ? `Filters and sort (${on} on)` : 'Filters and sort';
+  $('#filter-sum').textContent = on ? `Filter · ${on}` : 'Filter';
+  $('#filter-box').classList.toggle('on', !!on);
 }
 
 // ---- shelves view: covers standing on shelf rows, grouped by shelf, type, theme, author or status ----
@@ -145,6 +146,7 @@ function paintShelves(items) {
 document.querySelectorAll('.seg button').forEach(x => x.onclick = () => { view = x.dataset.view; try { localStorage.setItem(VIEW_KEY, view); } catch (e) {} render(); });
 $('#shelf-by').onchange = () => { try { localStorage.setItem(GROUP_KEY, $('#shelf-by').value); } catch (e) {} render(); };
 
+const TAB_TITLE = { library: 'Library', wishlist: 'Wishlist', games: 'Games' };
 function render() {
   refreshRooms();
   paintBackupNote();
@@ -161,8 +163,9 @@ function render() {
   const games = tab === 'games';
   $('#f-status').hidden = games;
   $('#f-types').hidden = games;
-  $('#btn-add').textContent = games ? 'Add a game' : 'Add by hand';
-  $('#btn-add').className = games ? '' : 'secondary';
+  $('#btn-add').ariaLabel = $('#btn-add').title = games ? 'Add a game' : 'Add by hand';
+  $('#page-title').textContent = TAB_TITLE[tab];
+  $('#page-count').textContent = $('#count-' + tab).textContent;
   const items = all.filter(b => (games ? isGame(b) : !isGame(b) && b.list === tab) &&
     (!q || [b.title, b.author, b.genre, b.themes, b.room, b.notes, b.isbn, b.lentTo].some(f => (f || '').toLowerCase().includes(q))) &&
     (!room || b.room === room) &&
@@ -234,7 +237,19 @@ document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
   tab = btn.dataset.tab;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b === btn));
   render();
+  window.scrollTo({ top: 0 });
 });
+
+// "More" sheet: backup, sync, Drive and tidy-up actions
+const mdlg = $('#more-dialog');
+$('#btn-more').onclick = () => mdlg.showModal();
+$('#more-close').onclick = () => mdlg.close();
+mdlg.addEventListener('click', e => { if (e.target === mdlg) mdlg.close(); });
+for (const id of ['#btn-sync', '#btn-share', '#btn-pdfs']) $(id).addEventListener('click', () => mdlg.close());
+// Let the sticky search bar show its edge once the page scrolls under it
+const markScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 8);
+window.addEventListener('scroll', markScroll, { passive: true });
+markScroll();
 $('#search').oninput = render;
 try { $('#f-sort').value = localStorage.getItem('books-library-sort') || 'added'; } catch (e) {}
 $('#f-sort').onchange = () => { try { localStorage.setItem('books-library-sort', $('#f-sort').value); } catch (e) {} render(); };
